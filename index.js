@@ -205,6 +205,12 @@ app.get("/global", async (req, res) => {
     },
   });
 
+  if (mostRecent == null) {
+    return res.status(503).json({
+      error: "Global statistics are not available yet.",
+    });
+  }
+
   const playerLookup = await GetPlayersFromGlobal(prisma, mostRecent);
   mostRecent.playerLookup = playerLookup.reduce((prev, cur) => {
     prev[cur.id] = cur.lastKnownName;

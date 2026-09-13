@@ -21,7 +21,7 @@ Express.js REST API sitting in front of the PostgreSQL database. Provides endpoi
 | `GET /playerMatches?playerId=` | All matches for a player with start positions |
 | `POST /stats` | Player statistics |
 | `GET /allMatches` | Paginated match list |
-| `GET /global` | Global stats and cached analysis data |
+| `GET /global` | Latest cached global analysis, including award leaderboards and player-name lookup |
 | `GET /maps` | All maps |
 | `GET /tweaks` | Game tweak definitions and units |
 | `GET /namesearch?name=` | Fuzzy player name search |
@@ -38,3 +38,11 @@ Express.js REST API sitting in front of the PostgreSQL database. Provides endpoi
 ## Key Relationships
 - Reads data written by **ReplayFetcher**
 - Consumed by **RemixFrontChakra** (frontend) and **PlayerCardGenerator**
+
+## Award leaderboards
+
+`GET /global` exposes the ReplayFetcher's daily award aggregates under
+`AWARD-LEADERBOARDS` in every time/skill window. The endpoint expands
+`playerLookup` to cover every leaderboard entry. See
+[`../Docs/AwardLeaderboards.md`](../Docs/AwardLeaderboards.md) for the complete
+JSON contract, ordering rules, and empty-state behavior.
