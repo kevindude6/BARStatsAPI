@@ -199,15 +199,38 @@ app.get("/allMatches", async (req, res) => {
   res.status(200).json(replays);
 });
 app.get("/global", async (req, res) => {
-  const mostRecent = await prisma.analysisData.findFirst({
-    orderBy: {
-      calculationTime: "desc",
-    },
-  });
+  const requestedDate = req.query.date;
+  let calculationTime;
+
+  if (requestedDate != null) {
+    if (typeof requestedDate !== "string" || !/(?:Z|[+-]\d{2}:\d{2})$/.test(requestedDate)) {
+      return res.status(400).json({ error: "date must be an absolute ISO 8601 timestamp." });
+    }
+
+    calculationTime = new Date(requestedDate);
+    if (Number.isNaN(calculationTime.getTime())) {
+      return res.status(400).json({ error: "date must be a valid absolute ISO 8601 timestamp." });
+    }
+  }
+
+  const [mostRecent, availableRange] = await Promise.all([
+    prisma.analysisData.findFirst({
+      where: calculationTime == null ? undefined : { calculationTime: { lte: calculationTime } },
+      orderBy: {
+        calculationTime: "desc",
+      },
+    }),
+    prisma.analysisData.aggregate({
+      _min: { calculationTime: true },
+      _max: { calculationTime: true },
+    }),
+  ]);
 
   if (mostRecent == null) {
     return res.status(503).json({
-      error: "Global statistics are not available yet.",
+      error: requestedDate == null
+        ? "Global statistics are not available yet."
+        : "Global statistics are not available on or before that date.",
     });
   }
 
@@ -216,6 +239,8 @@ app.get("/global", async (req, res) => {
     prev[cur.id] = cur.lastKnownName;
     return prev;
   }, {});
+  mostRecent.earliestCalculationTime = availableRange._min.calculationTime;
+  mostRecent.latestCalculationTime = availableRange._max.calculationTime;
   res.status(200).json(mostRecent);
 });
 app.get("/tweaks", async (req, res) => {
