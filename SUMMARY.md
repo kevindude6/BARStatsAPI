@@ -42,7 +42,7 @@ Express.js REST API sitting in front of the PostgreSQL database. Provides endpoi
 ## Award leaderboards
 
 `GET /global` exposes the ReplayFetcher's daily award aggregates under
-`AWARD-LEADERBOARDS` in every time/skill window. The endpoint expands
+`TEAM-GAME-AWARD-LEADERBOARDS` in every time/skill window. The endpoint expands
 `playerLookup` to cover every leaderboard entry. See
 [`../Docs/AwardLeaderboards.md`](../Docs/AwardLeaderboards.md) for the complete
 JSON contract, ordering rules, and empty-state behavior.

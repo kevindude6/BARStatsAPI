@@ -46,7 +46,7 @@ export const GetPlayersFromGlobal = async (prisma, global) => {
       }
     }
 
-    for (const leaderboard of Object.values(section["AWARD-LEADERBOARDS"] ?? {})) {
+    for (const leaderboard of Object.values(section["TEAM-GAME-AWARD-LEADERBOARDS"] ?? {})) {
       if (!Array.isArray(leaderboard)) continue;
       for (const entry of leaderboard) {
         if (entry?.playerId != null) playerDict[entry.playerId] = Number(entry.playerId);
