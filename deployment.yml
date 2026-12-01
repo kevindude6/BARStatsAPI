@@ -11,6 +11,12 @@ spec:
       labels:
         app: barman-api
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - image: barman-api:001
         name: barman-api
@@ -18,8 +24,19 @@ spec:
         env:
         - name: DATABASE_URL
           value: "postgresql://kd:pass@barman-db-svc:5432/data?schema=public"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
         ports:
         - containerPort: 3000
+      volumes:
+      - name: tmp
+        emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

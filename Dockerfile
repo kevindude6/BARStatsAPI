@@ -6,13 +6,16 @@
 
 # Want to help us make this template better? Share your feedback here: https://forms.gle/ybq9Krt8jtBL3iCk7
 
-ARG NODE_VERSION=18.16.0
+ARG NODE_VERSION=24
 
 FROM node:${NODE_VERSION}-alpine
 
 # Use production node environment by default.
 ENV NODE_ENV production
 
+
+# Prisma engines need openssl on alpine
+RUN apk add --no-cache openssl
 
 WORKDIR /usr/src/app
 
